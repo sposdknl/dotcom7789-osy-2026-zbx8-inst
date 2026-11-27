@@ -1,60 +1,176 @@
-# Samostatná práce: Instalace Zabbixu 8.0 LTS
+Zabbix 8.0 LTS – instalace pomocí Vagrant a shell skriptů
+1. Popis projektu
 
-![Titulní ilustrace s logy Zabbix, Vagrant a Debian nad virtuálním serverem](Images/zabbix-8-cover.png)
+Cílem projektu je automatická instalace a konfigurace monitorovacího systému Zabbix 8.0 LTS pomocí nástroje Vagrant a shell skriptů.
 
-## Cíl
+Virtuální stroj používá operační systém Debian 13. Zabbix slouží ke sledování dostupnosti a stavu systému a ke kontrole platnosti TLS certifikátu webové stránky sposdk.cz.
 
-Připravte reprodukovatelnou instalaci **Zabbix serveru 8.0 LTS** ve virtuálním stroji **Debian 13**. Virtuální stroj vytvořte pomocí **Vagrantu** a instalaci proveďte **shell skriptem** spuštěným jako Vagrant provisioning. Pro databázi použijte **MariaDB**. Na stejný stroj nainstalujte také Zabbix Agent 2 a zpřístupněte webové rozhraní.
+2. Použité technologie
+Debian 13
+Vagrant
+VirtualBox
+Zabbix Server 8.0 LTS
+Zabbix Agent
+MariaDB
+Apache 2.4
+PHP 8.4
+OpenSSL
+3. Parametry virtuálního stroje
+Parametr	Hodnota
+Operační systém	Debian 13
+Počet CPU	2
+Operační paměť	4 GB (dle nastavení Vagrantfile)
+Webový port	8080
+SSH port	2206
+Databáze	MariaDB
+Monitoring	Zabbix 8.0 LTS
+4. Struktura projektu
+text
+projekt/
+├── Vagrantfile
+├── README.md
+├── scripts/
+│   ├── install.sh
+│   ├── database.sh
+│   ├── zabbix.sh
+│   └── apache.sh
+└── Images/
+    ├── hosts.png
+    ├── latest-data.png
+    ├── certificate.png
+    └── services.png
 
-Svůj studentský repozitář si vytvořte přes [odkaz k zadání v GitHub Classroom](https://osy.sposdk.cz/zadani/osy-2026-zbx8-inst). Výsledkem má být projekt, který lze spustit z čistého klonu příkazem `vagrant up`, bez ruční instalace balíčků uvnitř virtuálního stroje.
+5. Požadavky na instalaci
+Nainstalovaný VirtualBox
+Nainstalovaný Vagrant
+Připojení k internetu
+Dostatek volné operační paměti
+6. Spuštění projektu
 
-## 1. Virtuální stroj a automatizace
+V kořenovém adresáři projektu spusťte:
 
-- Vytvořte `Vagrantfile` pro Debian 13 (například box `bento/debian-13`) a VirtualBox. Nastavte alespoň 2 CPU a 2 GB RAM; při nedostatku paměti na hostiteli můžete po zdůvodnění v dokumentaci parametry upravit.
-- Nastavte hostname a přesměrování HTTP portu na `127.0.0.1` hostitelského počítače. SSH zpřístupněte přes `vagrant ssh`; případné vlastní přesměrování SSH omezte také na `127.0.0.1`.
-- Připojte jeden nebo více shell skriptů pomocí `config.vm.provision "shell"`. Skripty musí být součástí repozitáře a musí instalaci dokončit bez ručního spouštění příkazů ve VM.
-- Skript musí při chybě skončit nenulovým návratovým kódem. Opakované spuštění `vagrant provision` nesmí zničit existující databázi ani vyžadovat ruční opravu. Opakovatelnost scriptu není primárně nutná je jen výhodou. Nebude známkováno.
+bash
+vagrant validate
 
-## 2. Instalace Zabbixu
 
-Ve skriptu proveďte tyto kroky:
+Následně spusťte virtuální stroj a automatickou instalaci:
 
-1. Přidejte **oficiální repozitář Zabbix 8.0 pro Debian 13** a nainstalujte balíčky pro Zabbix server s databází MySQL/MariaDB, webové rozhraní, Apache, SQL schéma a Zabbix Agent 2. Nepoužívejte balíčky Zabbixu z výchozího repozitáře Debianu.
-2. Nainstalujte MariaDB, vytvořte databázi `zabbix` s kódováním `utf8mb4` a uživatele s přístupem pouze k této databázi. Počáteční schéma a data importujte právě jednou.
-3. Nastavte připojení Zabbix serveru a webového rozhraní k databázi. Hesla nesmějí být zveřejněna v README, snímcích obrazovky ani v historii Git. Popište, jak se při spuštění předávají nebo vytvářejí.
-4. Spusťte a povolte služby MariaDB, Zabbix server, Zabbix Agent 2 a Apache. Agenta nastavte tak, aby monitoroval místní server.
-5. Dokončete prvotní nastavení webového rozhraní. V jeho záhlaví nastavte vlastní rozpoznatelný název serveru, například své jméno nebo školní identifikátor. Instalujte do systému `zabbix.conf.php` a nakonfigurujte ho tak aby nebylo nutné ručně procházet PHP wizard.
+bash
+vagrant up
 
-Při postupu vycházejte z [oficiální instalace Zabbixu](https://www.zabbix.com/download), [poznámek k balíčkům](https://www.zabbix.com/documentation/8.0/en/manual/installation/install/packages) a [požadavků Zabbixu 8.0](https://www.zabbix.com/documentation/8.0/en/manual/installation/requirements). Adresu a název instalačního balíčku repozitáře ověřte při práci podle aktuálního oficiálního návodu.
 
-## 3. Ověření monitorování
+Instalace probíhá automaticky pomocí Shell skriptů definovaných ve Vagrantfile.
 
-- Otevřete webové rozhraní z hostitelského počítače. Uveďte přesnou adresu a port ve svém README.
-- Přidejte místní Debian 13 jako hosta a přiřaďte vhodnou šablonu pro Zabbix Agent 2. V **Latest data** ukažte aktuální hodnoty z agenta.
-- Importujte hosta `sposdk.cz` z některého souboru v adresáři [`Zabbix/export`](Zabbix/export/) a ověřte v **Latest data** hodnoty pro TLS/SSL certifikát `https://sposdk.cz`. Pokud import staršího exportu vyžaduje úpravu pro Zabbix 8.0, změnu popište a upravený export odevzdejte.
-- Ověřte běh služeb příkazem `systemctl status` nebo `systemctl is-active`.
+Připojení k virtuálnímu stroji:
 
-## 4. Odevzdání
+bash
+vagrant ssh
 
-Ve svém GitHub Classroom repozitáři odevzdejte:
+7. Použité instalační skripty
+install.sh – aktualizace systému a instalace potřebných balíčků.
+database.sh – instalace a konfigurace databáze MariaDB.
+zabbix.sh – instalace Zabbix Serveru 8.0 LTS, agenta a příprava databáze.
+apache.sh – konfigurace webového serveru Apache a PHP.
+8. Přístup k webovému rozhraní
 
-- `Vagrantfile`, všechny provisioning skripty a případné konfigurační šablony;
-- vlastní `README.md` s předpoklady, příkazy pro spuštění (`vagrant up`, `vagrant ssh`, `vagrant provision`), adresou webu, postupem ověření a popisem řešení potíží, na které jste narazili;
-- snímky obrazovky v adresáři `Images/`: web s vaším názvem serveru, dostupný místní host a jeho aktuální data, monitoring certifikátu `sposdk.cz` a ověření běhu služeb;
-- odkaz na repozitář v Teams.
-- soubory zadání odstraňte a ponechte jen Vaši práci.
+Webové rozhraní Zabbixu je dostupné na adrese:
 
-Do repozitáře neukládejte `.vagrant/`, virtuální disk, hesla ani soubory s tajnými údaji. Před odevzdáním ověřte projekt z čistého klonu nebo po `vagrant destroy` a novém `vagrant up`.
+http://127.0.0.1:8080/zabbix
 
-## Hodnocení (30 bodů)
+Přihlašovací účet:
 
-| Kritérium | Body |
-| --- | ---: |
-| Funkční Vagrantfile s Debianem 13 a dostupným webem | 5 |
-| Automatická instalace Zabbixu 8.0 LTS, MariaDB a webového rozhraní | 10 |
-| Instalace agenta, místní host a aktuální data | 4 |
-| Monitoring TLS/SSL certifikátu `sposdk.cz` | 4 |
-| Opakovatelný provisioning a bezpečné zacházení s hesly | 3 |
-| Dokumentace a požadované snímky obrazovky | 4 |
+Uživatelské jméno: Admin
+Heslo: podle nastavených přihlašovacích údajů instalace
+9. Konfigurace monitoringu
 
-Soubory v adresáři [`Example`](Example/) zachycují starší řešení pro Zabbix 7.0. Nejsou hotovým řešením této práce; zejména jejich repozitář, parametry VM a práce s heslem nesplňují nové požadavky.
+V Zabbixu jsou vytvořeny následující hosty:
+
+spos-zabbix8
+
+Monitoruje samotný Debian 13 pomocí klasického Zabbix agenta.
+
+Použitá šablona:
+
+Linux by Zabbix agent
+sposdk.cz
+
+Slouží ke sledování platnosti TLS certifikátu webové stránky:
+
+https://sposdk.cz
+
+Vlastní monitorovací položka:
+
+text
+sposdk.cert.days
+
+
+Položka zobrazuje počet dní zbývajících do konce platnosti TLS certifikátu.
+
+Interval kontroly: 1 hodina.
+
+10. Ověření funkčnosti
+
+Stav jednotlivých služeb lze ověřit příkazy:
+
+bash
+sudo systemctl status mariadb
+sudo systemctl status zabbix-server
+sudo systemctl status zabbix-agent
+sudo systemctl status apache2
+
+
+Verzi Zabbix Serveru lze ověřit:
+
+bash
+zabbix_server -V
+
+
+Test vlastní položky agenta:
+
+bash
+zabbix_agentd -t sposdk.cert.days
+
+
+Naměřené hodnoty jsou dostupné v nabídce:
+
+Monitoring → Latest data
+
+11. Opakování instalace
+
+Pro opětovné spuštění provisioningových skriptů:
+
+bash
+vagrant provision
+
+
+Zastavení virtuálního stroje:
+
+bash
+vagrant halt
+
+
+Opětovné spuštění:
+
+bash
+vagrant up
+
+
+Odstranění virtuálního stroje:
+
+bash
+vagrant destroy
+
+12. Screenshoty
+
+Ve složce Images/ jsou uloženy skutečné screenshoty dokumentující:
+
+Webové rozhraní Zabbixu.
+Seznam vytvořených hostů
+Naměřené hodnoty v Latest data.
+Kontrolu platnosti TLS certifikátu.
+Stav běžících služeb.
+13. Závěr
+
+Pomocí nástroje Vagrant a shell skriptů byla vytvořena automatizovaná instalace monitorovacího systému Zabbix 8.0 LTS na Debianu 13.
+
+Systém umožňuje monitorovat samotný server a sledovat platnost TLS certifikátu webové stránky sposdk.cz.
